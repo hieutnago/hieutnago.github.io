@@ -1,3 +1,4 @@
+function startPlanetFallback(){
 const planet = document.querySelector('#planet');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const art = document.createElement('canvas');
@@ -60,24 +61,7 @@ function restart(){cancelAnimationFrame(frame);render(performance.now())}
 new ResizeObserver(restart).observe(planet);
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;restart()}).observe(planet);
 document.addEventListener('visibilitychange',restart);reduced.addEventListener('change',restart);
-for(const c of document.querySelectorAll('[data-scene]')){
- const a=c.getContext('2d');c.width=900;c.height=320;
- const ocr=c.dataset.scene==='1';
- const bg=a.createLinearGradient(0,0,900,320);bg.addColorStop(0,ocr?'#1b1832':'#112a2c');bg.addColorStop(1,ocr?'#362447':'#183a32');a.fillStyle=bg;a.fillRect(0,0,900,320);
- for(let x=0;x<900;x+=16)for(let y=0;y<320;y+=16){a.fillStyle='#ffffff25';a.fillRect(x,y,1.5,1.5)}
- if(ocr){
- a.translate(450,165);a.rotate(-.07);a.fillStyle='#242032';a.fillRect(-252,-119,504,238);a.strokeStyle='#9986bc';a.strokeRect(-252,-119,504,238);
- a.font='18px Consolas, monospace';a.fillStyle='#ddcbff';a.fillText('ACADEMIC TRANSCRIPT',-227,-77);
- for(let r=0;r<4;r++){for(let k=0;k<3;k++){let x=-228+k*152,y=-52+r*36;a.strokeStyle='#816b9b';a.strokeRect(x,y,145,28);a.fillStyle='#cbbadd';a.fillText(k===0?'CS10'+(r+1):k===1?['8.5','9.0','8.0','9.5'][r]:'✓',x+12,y+20)}}
- a.fillStyle='#dfadff';a.fillRect(-280,16,560,2);
- }else{
- const layers=[2,5,7,4,2].map((n,i)=>Array.from({length:n},(_,j)=>[130+160*i,160+(j-(n-1)/2)*36]));
- layers.forEach((layer,i)=>layer.forEach(([x,y],j)=>{if(i)for(const [px,py] of layers[i-1]){a.strokeStyle='rgba(136,228,197,.25)';a.beginPath();a.moveTo(px,py);a.lineTo(x,y);a.stroke()}}));
- for(const layer of layers)for(const [x,y] of layer){a.beginPath();a.arc(x,y,7,0,Math.PI*2);a.fillStyle='#acd7bf';a.fill()}
- }
 }
-const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in');observer.unobserve(entry.target)}}));
-document.querySelectorAll('.project,.split,.spot').forEach(el=>observer.observe(el));
 document.querySelectorAll('.langs a').forEach(link=>link.addEventListener('click',()=>{link.hash=location.hash}));
 const toolkit=['PyTorch · OpenCV · YOLO · SVTRv2','RAG · Qwen · QLoRA','FastAPI · Docker · TensorRT · CUDA'];
 const switches=document.querySelectorAll('.switches button');
@@ -88,10 +72,11 @@ switches.forEach(btn=>btn.addEventListener('click',()=>{
 const formatTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'});
 function tick(){document.querySelector('.clock').textContent=formatTime.format(new Date())}
 tick();setInterval(tick,15000);
-const sections=document.querySelectorAll('section[id]');
+const sections=document.querySelectorAll('section[id],footer[id]');
 const navigation=document.querySelectorAll('nav a');
 function updateNav(){
- const current=[...sections].reverse().find(el=>el.getBoundingClientRect().top<innerHeight*.45);
+ const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
+ const current=atEnd ? document.querySelector('#contact') : [...sections].reverse().find(el=>el.getBoundingClientRect().top<innerHeight*.45);
  navigation.forEach(link=>{if(current && link.hash==='#'+current.id)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')})
 }
 addEventListener('scroll',updateNav,{passive:true});updateNav();

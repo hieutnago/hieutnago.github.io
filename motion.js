@@ -21,15 +21,15 @@ if(gl){
  float lat=dot(n,axis);float lon=atan(n.x,dot(n,vec3(0.,-sin(tilt),cos(tilt))))+angle.x;
  float sw=lat+.055*sin(3.*lon+lat*9.)*(1.-lat*lat)+.015*sin(7.*lon+lat*32.);
  float band=.55+.22*sin(sw*42.)+.12*sin(sw*100.)+.07*sin(sw*189.);
- vec3 stone=mix(vec3(.35,.19,.56),vec3(.94,.79,1.),band);
+ vec3 stone=mix(vec3(.29,.14,.51),vec3(1.,.81,1.),band);
  float light=.18+.87*max(0.,dot(n,normalize(vec3(-.65,.55,.66))));
- col=stone*light+vec3(.19,.13,.28)*pow(1.-z,3.);opacity=1.;
+ col=stone*light+vec3(.42,.3,.64)*pow(1.-z,3.);opacity=1.;
  }else{opacity=.25*exp(-5.*(sqrt(d)-1.));col=vec3(.49,.30,.69);}
  if(abs(axis.z)>.005){
  float rz=-uv.y*axis.y/axis.z;float r=length(vec3(uv,rz));
  if(r>1.26&&r<2.17&&rz>z){float lane=.55+.24*sin(r*110.)+.16*sin(r*257.)+.05*sin(r*600.);
  float gap=smoothstep(.007,.025,abs(r-1.81));float a=clamp(lane*gap,0.,1.)*.92;
- vec3 dust=mix(vec3(.51,.40,.59),vec3(.99,.84,.72),lane);
+ vec3 dust=mix(vec3(.57,.41,.72),vec3(1.,.89,.78),lane);
  col=(col*opacity*(1.-a)+dust*a)/max(.001,(opacity*(1.-a)+a));opacity=opacity*(1.-a)+a;}
  }
  gl_FragColor=vec4(col,opacity);}`;
@@ -40,6 +40,7 @@ if(gl){
  original.hidden=true;
  }else{program=null}
 }
+if(!program) startPlanetFallback();
 const uniforms=program?['size','angle','zoom'].map(s=>gl.getUniformLocation(program,s)):[];
 let yaw=0,pitch=.32,zoom=1,speed=0,last=0,id=0,visible=true;
 const active=new Map(),reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');

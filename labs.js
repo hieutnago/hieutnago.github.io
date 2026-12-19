@@ -57,7 +57,7 @@ function setStage(lab,index){
 }
 for(const lab of [graphLab,scanLab]){
  lab.querySelectorAll('[data-step]').forEach((btn,i)=>btn.addEventListener('click',()=>setStage(lab,i)));
- setStage(lab,0);
+ setStage(lab,lab === graphLab ? 1 : 2);
 }
 gradeField.addEventListener('input',()=>{if(gradeField.value!==''&&gradeField.validity.valid)scanLab.querySelector('.samplegrade').textContent=gradeField.valueAsNumber.toFixed(1)});
 new ResizeObserver(drawNetwork).observe(graphArea);
