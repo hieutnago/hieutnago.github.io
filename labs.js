@@ -66,3 +66,16 @@ const meter=document.createElement('div');
 meter.className='reading';meter.setAttribute('aria-hidden','true');document.querySelector('header').append(meter);
 function progress(){meter.style.transform='scaleX('+Math.max(0,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+')'}
 addEventListener('scroll',progress,{passive:true});progress();
+let heldVertex=null;
+graphArea.addEventListener('pointerdown',e=>{
+ const vertices=[...graphArea.querySelectorAll('.vertex')],index=vertices.indexOf(e.target);
+ if(index<0)return;
+ graphArea.setPointerCapture(e.pointerId);heldVertex={index,id:e.pointerId};graphArea.classList.add('rearranging');
+});
+graphArea.addEventListener('pointermove',e=>{
+ if(!heldVertex||heldVertex.id!==e.pointerId)return;
+ const rect=graphArea.getBoundingClientRect();
+ layouts[graphMode][heldVertex.index]=[Math.max(15,Math.min(85,(e.clientX-rect.left)*100/rect.width)),Math.max(8,Math.min(92,(e.clientY-rect.top)*100/rect.height))];
+ drawNetwork();
+});
+graphArea.addEventListener('lostpointercapture',()=>{heldVertex=null;graphArea.classList.remove('rearranging')});

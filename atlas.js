@@ -53,35 +53,17 @@ document.addEventListener('visibilitychange',paintSky);
 const musicButton=document.querySelector('.music-toggle');
 const volumeBox=document.querySelector('.volume');
 const volumeSlider=volumeBox.querySelector('input');
-let sound=null,master=null,timer=null,bar=0;
-const chords=[[50,57,62,65],[46,53,60,65],[53,60,64,67],[48,55,62,64]];
-function tone(note,start,length,strength,shape){
- const osc=sound.createOscillator(),env=sound.createGain();
- osc.type=shape;osc.frequency.value=440*2**((note-69)/12);
- env.gain.setValueAtTime(.0001,start);
- env.gain.exponentialRampToValueAtTime(strength,start+Math.min(.85,length*.2));
- env.gain.exponentialRampToValueAtTime(.0001,start+length);
- osc.connect(env);env.connect(master);osc.start(start);osc.stop(start+length+.03);
- osc.onended=()=>{osc.disconnect();env.disconnect()};
+const track=new Audio('night-study.mp3');
+track.loop=true;track.preload='none';track.volume=Number(volumeSlider.value)/100;
+function musicState(){
+ const playing=!track.paused;
+ musicButton.setAttribute('aria-pressed',String(playing));volumeBox.hidden=!playing;
 }
-function playBar(){
- const notes=chords[bar%chords.length],now=sound.currentTime+.03;
- notes.forEach((n,i)=>tone(n,now+i*.08,4.35,.075,'sine'));
- for(let i=0;i<4;i++)tone(notes[(bar+i)%4]+12,now+i*.96,1.9,.065,'triangle');
- bar++;
-}
+track.addEventListener('play',musicState);track.addEventListener('pause',musicState);
 musicButton.addEventListener('click',async()=>{
  musicButton.disabled=true;
- try{
-  if(sound){
-   clearInterval(timer);master.gain.setTargetAtTime(.0001,sound.currentTime,.025);
-   const ending=sound;setTimeout(()=>ending.close().catch(()=>{}),150);sound=null;
-  }else{
-   sound=new AudioContext();await sound.resume();master=sound.createGain();master.gain.value=Number(volumeSlider.value)/100;
-   master.connect(sound.destination);bar=0;playBar();timer=setInterval(playBar,3840);
-  }
- }catch{if(sound)await sound.close().catch(()=>{});sound=null;clearInterval(timer)}
- musicButton.setAttribute('aria-pressed',String(Boolean(sound)));volumeBox.hidden=!sound;musicButton.disabled=false;
+ try{if(track.paused)await track.play();else track.pause()}
+ catch{musicButton.title=document.documentElement.lang==='vi'?'Không tải được nhạc. Bấm để thử lại.':'Could not load audio. Click to retry.'}
+ finally{musicButton.disabled=false;musicState()}
 });
-volumeSlider.addEventListener('input',()=>{if(sound)master.gain.setTargetAtTime(Number(volumeSlider.value)/100,sound.currentTime,.04)});
-
+volumeSlider.addEventListener('input',()=>{track.volume=Number(volumeSlider.value)/100});
