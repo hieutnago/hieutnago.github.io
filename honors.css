@@ -1,0 +1,212 @@
+.honors {
+  --gold: #f6d39d;
+  --mist: #bab1c5;
+  --rule: #ffffff1b;
+  --edge: clamp(24px, 3vw, 42px);
+}
+.honors [hidden] { display: none }
+.honors h2 { margin: 0 0 28px }
+.mini-medal {
+  position: absolute;
+  width: 90px;
+  bottom: 14px;
+  right: 32px;
+  transform: rotate(-10deg);
+  transition: transform .5s;
+}
+.prize:hover .mini-medal { transform: rotate(6deg) scale(1.06) }
+.honor-feature {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #7d644e;
+  border-radius: 24px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 29% 35% 36%;
+  padding: 36px 0;
+  background: radial-gradient(ellipse at 13% 52%,#623d2377,transparent 46%),
+              radial-gradient(ellipse at 86% 112%,#34265180,transparent 60%),
+              linear-gradient(118deg,#241d20,#16141a 55%,#15131a);
+}
+.honor-feature::before {
+  content:"";
+  position: absolute;
+  inset:0 45% 0 0;
+  z-index:-1;
+  background-image: radial-gradient(#ffd9a6 0.6px, transparent 1.2px),
+                    radial-gradient(#ffe3ba88 1px,transparent 1.6px);
+  background-size: 49px 67px, 93px 85px;
+  mask-image: linear-gradient(90deg, #000, transparent 72%);
+}
+.relic {
+  display:grid;
+  place-items:center;
+  position:relative;
+  perspective:800px;
+  user-select:none;
+}
+.relic img {
+  display:block;
+  width:68%;
+  height:auto;
+  transform:rotateY(var(--tilt,0deg)) rotateX(var(--pitch,0deg)) rotate(-8deg);
+  filter:drop-shadow(0 16px 22px #0d070980);
+  transition:transform .3s ease-out;
+  animation: drift 6s ease-in-out infinite alternate;
+}
+@keyframes drift { from {translate:0 -5px} to {translate:0 6px} }
+.orbit {
+  position:absolute;
+  width:91%;
+  aspect-ratio:1;
+  border:1px solid #eec18040;
+  border-radius:50%;
+  animation: travel 32s linear infinite;
+}
+.orbit:nth-child(2) {width:116%;animation:travel 48s linear reverse infinite}
+.orbit::after {
+  content:"";
+  position:absolute;
+  width:7px;
+  height:7px;
+  left:50%;
+  top:-4px;
+  background:#ffeabd;
+  border-radius:50%;
+  box-shadow:0 0 12px #ffd98c;
+}
+@keyframes travel { to {transform:rotate(360deg)} }
+.honor-copy { padding:0 var(--edge) 0 14px;z-index:1 }
+.honor-copy small {color:var(--gold); letter-spacing:.13em}
+.honor-copy h3 {
+  font:normal clamp(44px,5.3vw,78px)/1.05 Cambria,Georgia,serif;
+  letter-spacing:-.055em;
+  color:#ffdfa6;
+  margin:12px 0 6px;
+}
+.honor-copy strong {font-size:clamp(17px,1.5vw,22px);font-weight:550}
+.honor-copy p {font-size:15px;color:#cec4c5;line-height:1.55;margin-top:16px}
+.ranks {border-left:1px solid var(--rule);padding:0 var(--edge)}
+.rankhead,.axis,.awardbar,.yearfilters,.series {display:flex;align-items:center}
+.rankhead,.axis,.awardbar {justify-content:space-between}
+.honors button {font-family:inherit;cursor:pointer}
+.series,.yearfilters {gap:4px}
+.series button,.yearfilters button,.view-toggle {
+  padding:8px 13px;
+  background:transparent;
+  color:#d4ccdd;
+  border:1px solid transparent;
+  border-radius:22px;
+  font-size:14px;
+  font-weight:500;
+}
+.series button {font:13px Consolas,monospace;padding:6px 9px}
+.series button::before {content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--accent)}
+.series button:last-child::before {background:var(--gold)}
+.series button[aria-pressed=true],.view-toggle {border-color:#ffffff38;background:#ffffff06}
+.honors button:hover {background-color:#ffffff13}
+.plot {
+  position:relative;
+  height:126px;
+  margin:26px 0 17px;
+  background:repeating-linear-gradient(to bottom,#ffffff0f 0 1px,transparent 1px 25px);
+}
+.slope {position:absolute;inset:0;color:var(--gold);opacity:.68;transition:opacity .3s}
+.slope.previous {color:var(--accent);--start:51%;--end:30%}
+.slope.current {--start:92%;--end:4%}
+.plot[data-series="2025"] .previous,.plot[data-series="2026"] .current {opacity:1;z-index:1}
+.slope span {position:absolute;top:var(--start);left:0;transform:translateY(-50%);font:600 18px Consolas,monospace}
+.slope span:last-child {top:var(--end);left:auto;right:0}
+.slope i {position:absolute;inset:0 46px}
+.slope i::before {
+  content:"";position:absolute;inset:0;background:currentColor;
+  clip-path:polygon(0 var(--start),100% var(--end),100% calc(var(--end) + 2px),0 calc(var(--start) + 2px));
+}
+.slope i::after {
+  content:"";position:absolute;left:0;top:var(--start);width:7px;height:7px;
+  transform:translate(-50%,-35%);border-radius:50%;background:currentColor;
+  box-shadow:0 0 12px currentColor;
+}
+.plot[data-series="2025"] .previous i::after,.plot[data-series="2026"] .current i::after {animation:climb 3.8s ease-in-out infinite}
+@keyframes climb {0%,12% {left:0;top:var(--start)} 82%,100% {left:100%;top:var(--end)}}
+.axis {font-size:13px;color:var(--mist)}
+.gain {margin-top:12px;font-size:14px;color:var(--gold)}
+.plot[data-series="2025"] ~ .gain {color:var(--accent)}
+.awardbar {margin:30px 0 18px;gap:12px;flex-wrap:wrap}
+.yearfilters button[aria-pressed=true] {background:#e3d3f6;color:#20172b}
+.view-toggle::before {content:"✦";margin-right:9px;color:var(--accent)}
+.view-toggle[aria-expanded=true]::before {content:"☷"}
+.honor-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--edge)}
+.honor-list li {
+  padding:19px 0;
+  display:grid;
+  grid-template-columns:42px 1fr auto;
+  align-items:center;
+  gap:2px 13px;
+  border-top:1px solid var(--rule);
+}
+.honor-list li::before {display:none}
+.insignia {
+  grid-row:1 / 3;
+  height:42px;
+  display:grid;
+  place-items:center;
+  font:19px Georgia,serif;
+  border-radius:50%;
+  border:1px solid currentColor;
+  background:linear-gradient(120deg,#ffffff12,transparent 68%);
+  outline:1px solid #ffffff20;
+  outline-offset:-5px;
+  color:#c0a9db;
+}
+.first .insignia,.first strong {color:var(--gold)}
+.second .insignia {color:#cddff5}
+.third .insignia {color:#e1a787}
+.honor-list time {align-self:start;line-height:1.7}
+.honor-list .rankline {margin:0;border:0;padding:0;grid-column:2;color:var(--mist);font-weight:400}
+.honor-list .first .rankline {color:var(--gold)}
+.honor-list li div span {line-height:1.45;margin:3px 0}
+.honors .atlasframe {margin:0}
+.honors .starcard h3 {font-size:clamp(25px,2.6vw,40px)}
+.music:not(:hover):not(:focus-within) .volume {display:none}
+@media(max-width:1000px){
+  .mini-medal {top:39px;bottom:auto;width:78px}
+  .honor-feature {grid-template-columns:35% 65%;row-gap:32px}
+  .ranks {grid-column:1/-1;border-left:0;border-top:1px solid var(--rule);padding-top:22px}
+  .honor-copy h3 {font-size:56px}
+  .honor-list {grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .mini-medal {width:72px;top:24px}
+  .honor-feature {grid-template-columns:34% 66%;padding:26px 0 20px;row-gap:20px}
+  .honor-copy {padding:0 16px 0 9px}
+  .honor-copy h3 {font-size:clamp(32px,9vw,46px);margin:7px 0 3px}
+  .honor-copy strong {font-size:15px;line-height:1.35;display:block}
+  .honor-copy p {margin:20px 0 0 calc(-51.5% - 2px);font-size:14px}
+  .relic {align-self:start;margin-top:12px}
+  .relic img {width:81%}
+  .ranks {padding:18px 18px 0}
+  .plot {height:114px}
+  .rankhead strong {font-size:14px}
+  .yearfilters button,.view-toggle {font-size:13px;padding:8px}
+  .awardbar {gap:10px 0;margin-top:20px}
+  .honor-list li {gap:2px 10px;grid-template-columns:36px 1fr auto}
+  .insignia {height:36px}
+}
+.music:has(.volume:not([hidden]))::before {
+  content:"";
+  position:absolute;
+  top:100%;
+  right:0;
+  width:155px;
+  height:13px;
+}
+@media(max-width:600px){
+  .honor-copy p {margin-top:30px}
+  .honor-feature::before {bottom:55%}
+  .relic {max-width:116px;justify-self:center}
+}
+@media(prefers-reduced-motion:reduce) {
+  .mini-medal,.relic img,.slope {transition:none}
+}

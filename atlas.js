@@ -50,20 +50,110 @@ new IntersectionObserver(([e])=>{onScreen=e.isIntersecting;paintSky()}).observe(
 calm.addEventListener('change',()=>{panX=panY=0;paintSky()});
 document.addEventListener('visibilitychange',paintSky);
 
-const musicButton=document.querySelector('.music-toggle');
-const volumeBox=document.querySelector('.volume');
-const volumeSlider=volumeBox.querySelector('input');
-const track=new Audio('night-study.mp3');
-track.loop=true;track.preload='none';track.volume=Number(volumeSlider.value)/100;
-function musicState(){
- const playing=!track.paused;
- musicButton.setAttribute('aria-pressed',String(playing));volumeBox.hidden=!playing;
+const inVietnamese = document.documentElement.lang === 'vi';
+const plot = document.querySelector('.plot');
+const gain = document.querySelector('.gain');
+const seriesButtons = document.querySelectorAll('[data-series]:is(button)');
+const awardRows = document.querySelectorAll('.honor-list li');
+const yearFilters = document.querySelectorAll('.yearfilters button');
+const viewToggle = document.querySelector('.view-toggle');
+const mapView = document.querySelector('#star-view');
+const awardList = document.querySelector('.honor-list');
+
+function selectSeries(year) {
+  plot.dataset.series = year;
+  const difference = year === '2026' ? 71 : 17;
+  gain.textContent = year + (inVietnamese ? ' · Tăng ' + difference + ' bậc' : ' · Up ' + difference + ' places');
+  for (const button of seriesButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.series === year));
+  }
 }
-track.addEventListener('play',musicState);track.addEventListener('pause',musicState);
-musicButton.addEventListener('click',async()=>{
- musicButton.disabled=true;
- try{if(track.paused)await track.play();else track.pause()}
- catch{musicButton.title=document.documentElement.lang==='vi'?'Không tải được nhạc. Bấm để thử lại.':'Could not load audio. Click to retry.'}
- finally{musicButton.disabled=false;musicState()}
+for (const button of seriesButtons) {
+  button.addEventListener('click', () => selectSeries(button.dataset.series));
+}
+
+function setMapView(showMap) {
+  mapView.hidden = !showMap;
+  awardList.hidden = showMap;
+  viewToggle.setAttribute('aria-expanded', String(showMap));
+  viewToggle.textContent = showMap
+    ? (inVietnamese ? 'Danh sách' : 'List')
+    : (inVietnamese ? 'Bản đồ sao' : 'Star map');
+  document.querySelector('.yearfilters').hidden = showMap;
+  if (showMap) {
+    showAward(7);
+    mapView.querySelector('.motiontools button:last-child')?.click();
+  }
+}
+viewToggle.addEventListener('click', () => setMapView(mapView.hidden));
+for (const button of yearFilters) {
+  button.addEventListener('click', () => {
+    const year = button.dataset.season;
+    for (const item of yearFilters) item.setAttribute('aria-pressed', String(item === button));
+    if (year === '2025' || year === '2026') selectSeries(year);
+    for (const row of awardRows) {
+      row.hidden = Boolean(year && row.dataset.season !== year);
+      if (!row.hidden && !calm.matches) {
+        row.animate([{opacity:.3,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:250});
+      }
+    }
+  });
+}
+const relic = document.querySelector('.relic');
+relic.addEventListener('pointermove', event => {
+  if (calm.matches) return;
+  const rect = relic.getBoundingClientRect();
+  relic.style.setProperty('--tilt', ((event.clientX - rect.left) / rect.width - .5) * 44 + 'deg');
+  relic.style.setProperty('--pitch', (.5 - (event.clientY - rect.top) / rect.height) * 35 + 'deg');
 });
-volumeSlider.addEventListener('input',()=>{track.volume=Number(volumeSlider.value)/100});
+relic.addEventListener('pointerleave', () => {
+  relic.style.removeProperty('--pitch');
+  relic.style.removeProperty('--tilt');
+});
+
+const musicButton = document.querySelector('.music-toggle');
+const volumeBox = document.querySelector('.volume');
+const volumeSlider = volumeBox.querySelector('input');
+const track = new Audio('night-study.mp3');
+track.loop = true;
+track.volume = Number(volumeSlider.value) / 100;
+let requested = true;
+let pendingGesture = false;
+function updatePlayer() {
+  const playing = !track.paused;
+  musicButton.setAttribute('aria-pressed', String(playing));
+  volumeBox.hidden = !playing;
+  musicButton.title = playing
+    ? (inVietnamese ? 'Tắt nhạc lo-fi' : 'Pause lo-fi')
+    : (inVietnamese ? 'Bật nhạc lo-fi' : 'Play lo-fi');
+}
+async function startMusic() {
+  pendingGesture = false;
+  try {
+    await track.play();
+  } catch (error) {
+    if (error.name === 'NotAllowedError' && requested) pendingGesture = true;
+    if (error.name !== 'AbortError') updatePlayer();
+  }
+}
+function retryOnInteraction(event) {
+  if (!requested || !pendingGesture || event.target.closest('.music')) return;
+  if (event.type === 'keydown' && (event.metaKey || event.altKey || event.ctrlKey || event.key === 'Escape')) return;
+  startMusic();
+}
+track.addEventListener('playing', updatePlayer);
+track.addEventListener('pause', updatePlayer);
+musicButton.addEventListener('click', () => {
+  requested = track.paused;
+  pendingGesture = false;
+  if (requested) startMusic();
+  else track.pause();
+});
+for (const event of ['click', 'keydown', 'pointerup']) {
+  document.addEventListener(event, retryOnInteraction, true);
+}
+volumeSlider.addEventListener('input', () => {
+  track.volume = Number(volumeSlider.value) / 100;
+});
+updatePlayer();
+startMusic();
