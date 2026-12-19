@@ -3,7 +3,7 @@ const stars = [...sky.querySelectorAll('.starpoint')];
 const field = sky.querySelector('canvas');
 const brush = field.getContext('2d');
 const awardCard = document.querySelector('.starcard');
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = motionPreference;
 let selected = stars.length - 1;
 let panX = 0, panY = 0, frameId = 0, onScreen = false;
 let noise = 8026;

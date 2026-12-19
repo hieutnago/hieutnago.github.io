@@ -1,6 +1,6 @@
 function startPlanetFallback(){
 const planet = document.querySelector('#planet');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = motionPreference;
 const art = document.createElement('canvas');
 art.width = 960;
 art.height = 680;
