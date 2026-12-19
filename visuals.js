@@ -79,3 +79,19 @@ for(const c of document.querySelectorAll('[data-scene]')){
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in');observer.unobserve(entry.target)}}));
 document.querySelectorAll('.project,.split,.spot').forEach(el=>observer.observe(el));
 document.querySelectorAll('.langs a').forEach(link=>link.addEventListener('click',()=>{link.hash=location.hash}));
+const toolkit=['PyTorch · OpenCV · YOLO · SVTRv2','RAG · Qwen · QLoRA','FastAPI · Docker · TensorRT · CUDA'];
+const switches=document.querySelectorAll('.switches button');
+switches.forEach(btn=>btn.addEventListener('click',()=>{
+  switches.forEach(other=>other.setAttribute('aria-pressed',String(other===btn)));
+  document.querySelector('.stackval').textContent=toolkit[Number(btn.dataset.k)];
+}));
+const formatTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'});
+function tick(){document.querySelector('.clock').textContent=formatTime.format(new Date())}
+tick();setInterval(tick,15000);
+const sections=document.querySelectorAll('section[id]');
+const navigation=document.querySelectorAll('nav a');
+function updateNav(){
+ const current=[...sections].reverse().find(el=>el.getBoundingClientRect().top<innerHeight*.45);
+ navigation.forEach(link=>{if(current && link.hash==='#'+current.id)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')})
+}
+addEventListener('scroll',updateNav,{passive:true});updateNav();
