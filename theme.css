@@ -156,7 +156,7 @@ h1 b {
     0 0 26px #ab7bff2b;
 }
 .ghost,
-.contact-links a:last-child {
+.contact-links a:not(:first-child) {
   border: 1px solid #eee1ff52;
   background: #0c0a1e77;
   backdrop-filter: blur(12px);
@@ -1088,3 +1088,17 @@ h1 {
   }
 }
 
+
+@media (max-width: 960px) {
+  .contact-links {
+    display: grid;
+    width: fit-content;
+    grid-template-columns: 1fr 1fr;
+  }
+  .contact-links a {
+    justify-content: center;
+  }
+  .contact-links a:first-child {
+    grid-column: 1 / -1;
+  }
+}
