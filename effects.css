@@ -515,3 +515,163 @@ html.still {
     margin-top: 15px;
   }
 }
+:root {
+  --aurora: #b794ff;
+  --iris: #f9c2fa;
+  --aura: #a660ff45;
+}
+:root[data-planet="ice"] {
+  --aurora: #69e0ff;
+  --iris: #a6ffdc;
+  --aura: #15cfff57;
+  --accent: #8cdeff;
+}
+:root[data-planet="sun"] {
+  --aurora: #ffaf63;
+  --iris: #ffe3ac;
+  --aura: #ff6b375c;
+  --accent: #ffd59d;
+}
+.space .motiontools {
+  gap: 5px;
+  padding: 5px 7px;
+  max-width: 98%;
+}
+.worlds {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding-right: 5px;
+  border-right: 1px solid #eee5ff38;
+}
+.worlds button {
+  width: 32px;
+  height: 34px;
+  background: none;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.worlds button::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 24%, white 0, #cf95ff 25%, #6a33cb 69%, #190e44);
+  box-shadow: 0 0 8px #dbbfff42;
+}
+.worlds button[data-world="ice"]::before {
+  background: radial-gradient(circle at 30% 24%, white 0, #82fff7 25%, #2a9cfd 69%, #141b50);
+}
+.worlds button[data-world="sun"]::before {
+  background: radial-gradient(circle at 30% 24%, white 0, #ffe097 25%, #fc6c28 69%, #6b0e0a);
+}
+.worlds button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--iris);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 55% 74% at 78% 43%, var(--aura), transparent 83%);
+  mix-blend-mode: screen;
+}
+.hero .space {
+  background: radial-gradient(ellipse closest-side, var(--aura), transparent);
+}
+.hero .orbital {
+  filter: drop-shadow(0 0 22px var(--aura));
+}
+.hero .intro h1 b {
+  background-image: linear-gradient(
+    110deg,
+    #fff3fa 0%,
+    var(--iris) 18%,
+    var(--aurora) 37%,
+    white 50%,
+    var(--iris) 65%,
+    var(--aurora) 85%,
+    white 100%
+  );
+}
+.hero .primary,
+.contact-links a:first-child {
+  background: linear-gradient(118deg, var(--iris), var(--aurora));
+  box-shadow:
+    inset 0 2px 0 #fff6,
+    0 0 30px var(--aura);
+}
+.location em {
+  background: var(--iris);
+}
+.intro .role span {
+  color: var(--iris);
+}
+[data-planet="ice"] #planet {
+  filter: hue-rotate(-70deg);
+}
+[data-planet="sun"] #planet {
+  filter: hue-rotate(120deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero .space {
+    animation: arrival-orbit 1.65s cubic-bezier(0.15, 0.72, 0.26, 1) both;
+  }
+  @keyframes arrival-orbit {
+    from {
+      opacity: 0.32;
+      scale: 0.64;
+    }
+    70% {
+      opacity: 1;
+      scale: 1.025;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  .intro h1 {
+    animation: name-in 1.1s cubic-bezier(0.16, 0.76, 0.25, 1) both;
+  }
+  @keyframes name-in {
+    from {
+      filter: blur(9px);
+      letter-spacing: 0.035em;
+      opacity: 0.1;
+    }
+    to {
+      filter: blur(0);
+      letter-spacing: -0.059em;
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 930px) {
+  .space .motiontools {
+    gap: 3px;
+  }
+  .space .motiontools span {
+    padding: 0 5px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 760px) {
+  .hero::before {
+    background: radial-gradient(ellipse 74% 36% at 55% 72%, var(--aura), transparent 84%);
+  }
+}
+@media (max-width: 340px) {
+  .space .motiontools {
+    gap: 1px;
+  }
+  .space .motiontools button {
+    width: 30px;
+  }
+}

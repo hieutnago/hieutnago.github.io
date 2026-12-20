@@ -145,6 +145,141 @@ const motionPreference = new EventTarget();
     }
   }
 
+  // Radial trails expand from the planet center, fading before they reach the text.
+  const scene = document.querySelector(".hero");
+  const rays = Array.from({ length: 230 }, () => {
+    const angle = Math.random() * Math.PI * 2;
+    return {
+      dx: Math.cos(angle),
+      dy: Math.sin(angle),
+      spread: 0.45 + Math.random() * 1.35,
+      lag: Math.random() * 0.34,
+      size: 0.6 + Math.random() * 1.4,
+      color: Math.floor(Math.random() * 3),
+    };
+  });
+  const colors = {
+    nebula: ["#fff9ed", "#cca1ff", "#ffb5dc"],
+    ice: ["#f2ffff", "#72ddff", "#87ffd3"],
+    sun: ["#fff1ae", "#ff9753", "#ffc6af"],
+  };
+  let explosion = null;
+  function ignite(target, entry) {
+    if (motionPreference.matches || document.hidden) return;
+    const rect = target.getBoundingClientRect();
+    if (rect.bottom <= 0 || rect.top >= height) return;
+    explosion = {
+      started: performance.now(),
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2 + scrollY,
+      radius: Math.min(rect.width / 4.9, rect.height / 3.25),
+      entry,
+      palette: colors[root.dataset.planet || "nebula"],
+    };
+  }
+  function drawExplosion(now) {
+    if (!explosion) return;
+    const { started, x, radius, entry, palette } = explosion;
+    const y = explosion.y - scrollY;
+    const t = (now - started) / (entry ? 1750 : 1200);
+    // The queued frame can predate a click or the first WebGL draw.
+    if (t < 0) return;
+    if (t >= 1) {
+      explosion = null;
+      return;
+    }
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalCompositeOperation = "lighter";
+    const ringSize = radius * (0.24 + 2.42 * (1 - (1 - t) ** 2));
+    const halo = ctx.createRadialGradient(0, 0, ringSize * 0.62, 0, 0, ringSize * 1.21);
+    halo.addColorStop(0, "transparent");
+    halo.addColorStop(0.63, palette[1]);
+    halo.addColorStop(0.66, palette[0]);
+    halo.addColorStop(1, "transparent");
+    ctx.globalAlpha = 0.32 * (1 - t) ** 2;
+    ctx.fillStyle = halo;
+    ctx.fillRect(-ringSize * 1.25, -ringSize * 1.25, ringSize * 2.5, ringSize * 2.5);
+    for (const ray of rays) {
+      const u = (t - ray.lag) / (1 - ray.lag);
+      if (u <= 0) continue;
+      const r = radius * (0.66 + ray.spread * (entry ? 4.8 : 2.35) * u ** 1.45);
+      const tail = r * (0.78 + 0.22 * u);
+      const fade = ray.dx < -0.4 && width > 760 ? Math.max(0, 1 - r / (radius * 2.8)) : 1;
+      ctx.globalAlpha = Math.sin(u * Math.PI) * fade * 0.83;
+      ctx.strokeStyle = palette[ray.color];
+      ctx.lineWidth = ray.size * (1 - u * 0.6);
+      ctx.beginPath();
+      ctx.moveTo(tail * ray.dx, tail * ray.dy);
+      ctx.lineTo(r * ray.dx, r * ray.dy);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  scene.addEventListener("supernova", (e) => ignite(e.target, false));
+  scene.addEventListener(
+    "orbit-ready",
+    (event) => {
+      if (!location.hash || location.hash === "#top") ignite(event.target, true);
+    },
+    { once: true },
+  );
+
+  const medal = document.querySelector(".relic img");
+  const particles = Array.from({ length: 124 }, (_, i) => {
+    const a = Math.random() * Math.PI * 2;
+    return {
+      x: Math.cos(a),
+      y: Math.sin(a),
+      speed: 0.22 + Math.random() * 0.84,
+      delay: i % 2 === 0 ? 0 : 0.33,
+      bright: Math.random(),
+    };
+  });
+  let celebrationStart = -Infinity;
+  function celebrate() {
+    if (motionPreference.matches) return;
+    celebrationStart = performance.now();
+  }
+  const medalObserver = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.intersectionRatio < 0.75) return;
+      medalObserver.disconnect();
+      celebrate();
+    },
+    { threshold: 0.75 },
+  );
+  medalObserver.observe(medal);
+  medal.closest(".relic").addEventListener("click", celebrate);
+  document.querySelector('.series [data-series="2026"]').addEventListener("click", celebrate);
+
+  function drawCelebration(now) {
+    const elapsed = (now - celebrationStart) / 1600;
+    if (elapsed > 1.33) return;
+    const rect = medal.getBoundingClientRect();
+    const radius = rect.width / 2;
+    ctx.save();
+    ctx.translate(rect.left + radius, rect.top + rect.height / 2);
+    for (const particle of particles) {
+      const t = elapsed - particle.delay;
+      if (t < 0 || t > 1) continue;
+      const expansion = 1 - (1 - t) ** 3;
+      const distance = radius * (0.72 + expansion * particle.speed * 1.55);
+      const x = particle.x * distance,
+        y = particle.y * distance + radius * t * t * 0.7;
+      const trail = (1 - t) ** 4 * radius * 0.34;
+      ctx.strokeStyle = particle.bright > 0.4 ? "#ffcf6e" : "#fff4d9";
+      ctx.globalAlpha = (1 - t) ** 1.4;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - particle.x * trail, y - particle.y * trail);
+      ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle;
+      if (particle.bright > 0.7) sparkle(x, y, 4 * (1 - t));
+    }
+    ctx.restore();
+  }
   function paint(now) {
     frame = requestAnimationFrame(paint);
     const elapsed = now - lastTime;
@@ -154,6 +289,8 @@ const motionPreference = new EventTarget();
     lastTime = now;
     scrollDepth += (scrollY - scrollDepth) * 0.14;
     ctx.clearRect(0, 0, width, height);
+    drawExplosion(now);
+    drawCelebration(now);
     liveWaves.forEach(drawWaves);
     ctx.lineWidth = 0.8;
     ctx.strokeStyle = "#d3c0ff";
@@ -199,6 +336,8 @@ const motionPreference = new EventTarget();
     cancelAnimationFrame(frame);
     ctx.clearRect(0, 0, width, height);
     sparks.length = 0;
+    celebrationStart = -Infinity;
+    explosion = null;
     if (!motionPreference.matches && !document.hidden) frame = requestAnimationFrame(paint);
   }
   resize();
