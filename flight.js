@@ -309,6 +309,74 @@
   rocks.frustumCulled = false;
   scene.add(rocks);
 
+  // A chain of rippling plasma rings in camera space. Scroll advances through
+  // the chain while the energy filaments keep circulating at rest.
+  const gateGeometry = new THREE.BufferGeometry();
+  const strips = [],
+    triangles = [];
+  for (let layer = 0; layer < 18; layer++) {
+    for (let i = 0; i <= 224; i++) {
+      const k = strips.length / 3;
+      strips.push(i / 224, 0, layer, i / 224, 1, layer);
+      if (i < 224) triangles.push(k, k + 1, k + 2, k + 2, k + 1, k + 3);
+    }
+  }
+  gateGeometry.setAttribute("position", new THREE.Float32BufferAttribute(strips, 3));
+  gateGeometry.setIndex(triangles);
+  const gateMaterial = new THREE.ShaderMaterial({
+    uniforms: {
+      tint: { value: tones[0] },
+      time: { value: 0 },
+      progress: { value: 0 },
+      strength: { value: 0 },
+      narrow: { value: 1 },
+    },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `
+      uniform float time, progress, narrow;
+
+      varying vec3 sampleAt;
+      varying float fade;
+      void main(){
+        float turn=position.x*6.2831853;
+        float cycle=fract(position.z/18.-progress);
+        float z=cycle*28.+.75;
+        float spin=time*.55+z*.27;
+        float pulse=.15*sin(3.*turn+spin)+.11*cos(5.*turn-2.*spin);
+        float radius=3.7+pulse+.28*sin(z*.74-time)+.48*(position.y-.5);
+        vec2 xy=vec2(cos(turn),sin(turn))*radius;
+        xy+=.34*vec2(sin(.32*z+time*.28),cos(.44*z+time*.31));
+        fade=smoothstep(1.,4.,z)*(1.-smoothstep(13.,28.,z));
+        sampleAt=vec3(turn,position.y,spin);
+        gl_Position=projectionMatrix*vec4(xy*narrow,-z,1.);
+      }`,
+    fragmentShader: `
+      uniform vec3 tint;
+      uniform float strength;
+      varying vec3 sampleAt;
+      varying float fade;
+      void main(){
+        float a=sampleAt.x;
+        float s=sampleAt.z;
+        float u=sampleAt.y-.5;
+        float v=abs(u+.07*sin(a*18.+s*4.)+.018*sin(a*63.-s*4.));
+        float arcs=.5+.5*cos(a*4.+s*3.+.55*sin(a*7.-s));
+        float knots=pow(arcs,12.);
+        float seam=exp(-v*59.);
+        float glow=exp(-abs(u)*8.);
+        vec3 light=mix(tint,vec3(1.,.97,.93),seam*.82+knots*.13);
+        float plasma=(seam*1.3+.52*glow)*(.16+.76*arcs+knots);
+        gl_FragColor=vec4(light,fade*strength*plasma);
+      }`,
+  });
+  const tunnel = new THREE.Mesh(gateGeometry, gateMaterial);
+  tunnel.frustumCulled = false;
+  tunnel.renderOrder = 2;
+  scene.add(tunnel);
+
   function choosePassage(index, initial) {
     const side = index % 2 ? -1 : 1;
     rocks.material.uniforms.tint.value = tones[index];
@@ -366,6 +434,14 @@
     starMaterial.uniforms.time.value = sceneTime;
     const rush = smoothstep(t, 0.2, 0.4) * (1 - smoothstep(t, 0.45, 0.68));
     starMaterial.uniforms.trail.value = 0.12 + speed * (2.8 + rush * 5.2);
+    const strength = smoothstep(t, 0.12, 0.31) * (1 - smoothstep(t, 0.42, 0.63));
+    tunnel.visible = strength > 0.002;
+    const energy = gateMaterial.uniforms;
+    energy.progress.value = t * 1.62;
+    energy.time.value = sceneTime;
+    energy.tint.value = tones[current];
+    energy.strength.value = strength * (0.74 + speed * 0.37);
+    energy.narrow.value = mobile ? 0.71 : 1;
     renderer.render(scene, camera);
   }
 

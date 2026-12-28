@@ -1,0 +1,137 @@
+/* Planet controls and the navigation marks inside each flight */
+.hero .space .motiontools .nova-trigger {
+  flex: none;
+  width: auto;
+  padding: 0 13px;
+  border-radius: 30px;
+  font: 700 13px var(--face);
+  color: #171320;
+  background: linear-gradient(112deg, #fff9f1, var(--iris), var(--aurora));
+  box-shadow: 0 0 16px var(--aura);
+  transition:
+    scale 0.25s,
+    box-shadow 0.25s;
+}
+.hero .space .motiontools .nova-trigger:hover {
+  scale: 1.06;
+  box-shadow: 0 0 24px var(--iris);
+}
+.hero .space .motiontools .nova-trigger:active {
+  scale: 0.94;
+}
+.still .nova-trigger {
+  display: none;
+}
+@media (max-width: 1050px) {
+  html:not(.still) .space .motiontools:has(.nova-trigger) > span {
+    display: none;
+  }
+  .hero .space .motiontools .nova-trigger {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+}
+@media (max-width: 380px) {
+  .hero .space .motiontools .nova-trigger {
+    font-size: 11px;
+    padding: 0 6px;
+  }
+  .hero .space .worlds button {
+    width: 27px;
+  }
+  .hero .space .motiontools {
+    padding: 4px 5px;
+    gap: 1px;
+  }
+}
+.passage .destination {
+  position: absolute;
+  z-index: 1;
+  left: 11%;
+  top: 52%;
+  translate: 0 -50%;
+  opacity: 0;
+  color: white;
+  text-shadow:
+    0 1px 22px #02011d,
+    0 0 40px #070617;
+}
+.passage[data-arrival="awards"] .destination,
+.passage[data-arrival="contact"] .destination {
+  left: auto;
+  right: 11%;
+  text-align: right;
+}
+.destination strong {
+  display: block;
+  font: 700 clamp(42px, 6.6vw, 110px)/1.2 var(--face);
+  letter-spacing: -0.065em;
+}
+.destination small {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--signal);
+  font: 600 14px/1.4 var(--face);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.destination small::before {
+  content: "";
+  width: 54px;
+  height: 1px;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+.destination .beacon {
+  display: inline-block;
+  width: 0.12em;
+  height: 0.12em;
+  margin-left: 0.06em;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 26px var(--signal);
+}
+@media (max-width: 760px) {
+  .passage .destination,
+  .passage[data-arrival] .destination {
+    left: 0;
+    right: 0;
+    top: 69%;
+    text-align: center;
+  }
+  .destination small {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+  }
+  .destination small::before {
+    width: 25px;
+  }
+  .destination strong {
+    font-size: clamp(38px, 11vw, 62px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nova-trigger,
+  .destination {
+    display: none;
+  }
+}
+
+.rank-comet,
+.rank-comet b {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rank-comet b {
+  height: 9px;
+  width: 9px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: white;
+  box-shadow:
+    0 0 5px currentColor,
+    0 0 12px 3px currentColor;
+  opacity: 0;
+}

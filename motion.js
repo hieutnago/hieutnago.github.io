@@ -14,14 +14,16 @@
   );
   scene.append(screen);
   const gl = screen.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: false });
-  let program;
+  let program, dust;
+  const pulse = { energy: 0, twist: 0 };
+  let nova;
   if (gl) {
     const vert = "attribute vec2 xy;void main(){gl_Position=vec4(xy,0.,1.);}";
     const frag = `precision highp float;
  uniform vec2 size,angle;uniform float zoom, phase;
  uniform sampler2D grain;
  uniform vec3 shadow, gas, highlight;
- uniform float shock;
+ uniform float shock, energy;
  float noiseAt(vec2 p) { return texture2D(grain,p/256.).r-.5; }
  float layers(vec2 p) {
    mat2 turn=mat2(1.68,1.23,-1.23,1.68);
@@ -30,6 +32,8 @@
  }
  void main(){
  vec2 uv=(gl_FragCoord.xy-size*.5)/min(size.x/4.9,size.y/3.25)/zoom;
+ vec2 local=uv;
+ uv/=max(.12,1.-energy*.86);
  float roll=-.30;uv=mat2(cos(roll),-sin(roll),sin(roll),cos(roll))*uv;
  float frontDepth = -9.;
  float tilt=angle.y+.075*sin(phase*.48);vec3 axis=vec3(0.,cos(tilt),sin(tilt));
@@ -138,6 +142,16 @@
      }
    }
  }
+ if(energy>.001){
+   float core=length(local);
+   float ember=exp(-core*5.7)+.36*exp(-core*2.5);
+   float flash=exp(-abs(local.y+.08*local.x)*110.-abs(local.x)*2.);
+   float glow=energy*(ember+flash);
+   alpha*=1.-smoothstep(.25,.87,energy);
+   float value=min(1.,alpha+glow);
+   col=(col*alpha+glow*mix(gas,highlight,.84))/max(.001,value);
+   alpha=value;
+ }
  gl_FragColor=vec4(col,alpha);}`;
     const make = (type, src) => {
       const sh = gl.createShader(type);
@@ -170,13 +184,14 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       original.hidden = true;
+      if (window.gsap && window.createStardust) dust = createStardust(gl, make, buf, pos);
     } else {
       program = null;
     }
   }
   if (!program) startPlanetFallback();
   const uniforms = program
-    ? ["size", "angle", "zoom", "phase", "shadow", "gas", "highlight", "shock"].map((s) =>
+    ? ["size", "angle", "zoom", "phase", "shadow", "gas", "highlight", "shock", "energy"].map((s) =>
         gl.getUniformLocation(program, s),
       )
     : [];
@@ -242,7 +257,9 @@
       for (let i = 0; i < 3; i++)
         gl.uniform3f(uniforms[4 + i], color[i * 3], color[i * 3 + 1], color[i * 3 + 2]);
       gl.uniform1f(uniforms[7], reducedMotion.matches ? 1 : clamp((now - burstStart) / 1150, 0, 1));
+      gl.uniform1f(uniforms[8], pulse.energy);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (dust && !reducedMotion.matches) dust(w, h, d, zoom, phase, pitch, yaw, color, pulse);
     } else {
       original.style.transform =
         "perspective(800px) rotateX(" +
@@ -306,8 +323,20 @@
     palette.append(button);
     return button;
   });
+  function burst(entry = false) {
+    if (!dust || reducedMotion.matches || document.hidden) return;
+    nova?.kill();
+    if (entry) pulse.energy = 1;
+    pulse.twist %= 2 * Math.PI;
+    nova = gsap.timeline();
+    if (!entry) nova.to(pulse, { energy: 1, duration: 0.64, ease: "power2.inOut" });
+    nova
+      .to(pulse, { energy: 0, duration: entry ? 1.62 : 1.28, ease: "power2.inOut" }, entry ? 0.14 : 1.15)
+      .to(pulse, { twist: "+=4.5", duration: entry ? 1.76 : 2.43, ease: "power1.out" }, 0);
+  }
   function activate(i) {
     const now = performance.now();
+    burst();
     previous = spectrum(now);
     chosen = i;
     burstStart = reducedMotion.matches ? -Infinity : now;
@@ -315,6 +344,19 @@
     document.documentElement.dataset.planet = worlds[i].id;
     if (!reducedMotion.matches) screen.dispatchEvent(new CustomEvent("supernova", { bubbles: true }));
     refresh();
+  }
+  if (dust) {
+    const button = document.createElement("button");
+    button.className = "nova-trigger";
+    button.type = "button";
+    button.textContent = vi ? "✦ Bùng nổ" : "✦ Supernova";
+    button.onclick = () => activate((chosen + 1) % worlds.length);
+    palette.after(button);
+    if (!location.hash || location.hash === "#top") burst(true);
+    reducedMotion.addEventListener("change", () => {
+      nova?.kill();
+      pulse.energy = 0;
+    });
   }
   let tap = null;
   screen.addEventListener("pointerdown", (e) => {
