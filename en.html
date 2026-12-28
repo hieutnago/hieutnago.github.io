@@ -13,6 +13,7 @@
     content="Truong Ngoc Hieu, AI engineer in Hanoi. Explore computer vision, OCR, knowledge retrieval and AI Olympiad results."
   />
   <link rel="stylesheet" href="effects.css?v=11" /><link rel="stylesheet" href="showcase.css" />
+  <link rel="stylesheet" href="flight.css" />
   <canvas id="cosmos" aria-hidden="true"></canvas>
   <header>
     <div class="bar">
@@ -80,6 +81,7 @@
           ><strong class="clock">UTC+7</strong><span>Get in touch ↗</span></a
         >
       </div>
+      <div class="passage" data-arrival="work" aria-hidden="true"></div>
       <section id="work" class="block">
         <h2>Selected projects<i>.</i></h2>
         <article class="lab graph" data-lab="graph">
@@ -204,6 +206,7 @@
           </div>
         </article>
       </section>
+      <div class="passage" data-arrival="awards" aria-hidden="true"></div>
       <section id="awards" class="block honors">
         <h2>Awards<i>.</i></h2>
         <div class="honor-feature">
@@ -405,6 +408,7 @@
           </div>
         </div>
       </section>
+      <div class="passage" data-arrival="profile" aria-hidden="true"></div>
       <section id="profile" class="block career">
         <h2>Experience & education<i>.</i></h2>
         <div class="traffic" aria-hidden="true">
@@ -441,7 +445,8 @@
       </section>
     </div>
   </main>
-  <footer id="contact">
+  <div class="passage" data-arrival="contact" aria-hidden="true"></div>
+      <footer id="contact">
     <div class="wrap farewell">
       <div class="echoes" aria-hidden="true"><i></i><i></i><i></i></div>
       <div>
@@ -462,4 +467,6 @@
   <script src="atlas.js?v=11"></script>
   <script src="motion.js?v=11"></script>
   <script src="navigation.js"></script>
+  <script defer src="vendor/three-r188.js"></script>
+  <script defer src="flight.js"></script>
 </html>

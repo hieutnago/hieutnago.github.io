@@ -1,0 +1,33 @@
+.passage {
+  display: none;
+}
+.with-flight .passage {
+  position: relative;
+  display: block;
+  height: 103vh;
+  height: 103svh;
+  overflow: hidden;
+  pointer-events: none;
+  background: #090913 url(nebula.webp) center / cover no-repeat;
+  mask-image: linear-gradient(transparent, black 13%, black 87%, transparent);
+}
+.wrap > .passage {
+  width: var(--flight-width, 100%);
+  margin-inline: calc((100% - var(--flight-width, 100%)) / 2);
+}
+.passage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.with-flight main .block {
+  border-bottom-color: transparent;
+}
+.with-flight #top .dashboard {
+  margin-bottom: 32px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .with-flight .passage {
+    display: none;
+  }
+}
