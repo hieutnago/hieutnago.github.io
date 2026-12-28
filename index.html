@@ -14,6 +14,7 @@
   />
   <link rel="stylesheet" href="effects.css?v=11" /><link rel="stylesheet" href="showcase.css" />
   <link rel="stylesheet" href="flight.css" />
+  <link rel="stylesheet" href="spotlight.css?v=12" />
   <canvas id="cosmos" aria-hidden="true"></canvas>
   <header>
     <div class="bar">
@@ -44,7 +45,11 @@
       <div class="meteors" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="space"><canvas id="planet" aria-hidden="true"></canvas></div>
       <div class="wrap intro">
-        <div class="mono location"><em></em>Hà Nội, Việt Nam</div>
+        <a class="champion" href="#awards">
+          <img src="medal.webp" width="32" height="33" alt="" />
+          <span>Giải Nhất · Olympic AI quốc gia 2026</span>
+          <b aria-hidden="true">↘</b>
+        </a>
         <h1>
           Trương Ngọc<br /><b>Hiếu<i>.</i></b>
         </h1>
@@ -93,7 +98,7 @@
               Nhóm kết hợp truy xuất vector với Graph + Tree Search để đưa ngữ cảnh học vụ vào câu trả lời của
               Qwen.
             </p>
-            <div class="highlight"><strong>Giải Nhất</strong> NCKH cấp trường</div>
+            <div class="highlight"><strong>Giải Nhất</strong> NCKH cấp trường và cấp khoa</div>
             <div class="tags"><span>RAG</span><span>Qwen</span><span>QLoRA</span></div>
             <details>
               <summary>Đọc hồ sơ dự án</summary>
@@ -118,20 +123,29 @@
             </details>
           </div>
           <div class="labdemo">
+            <div class="demo-bar">
+              <strong>Mô phỏng RAG</strong>
+              <button class="play-demo" type="button">▶ Chạy thử</button>
+            </div>
             <label class="ask"
-              >Chọn câu hỏi minh họa<select>
+              >Câu hỏi mẫu<select>
                 <option>Đăng ký học phần thế nào?</option>
                 <option>Điều kiện xét tốt nghiệp là gì?</option>
+                <option>Hai lớp trùng giờ thì làm sao?</option>
               </select></label
             >
             <div class="network"></div>
-            <div class="drag-hint">✥ Kéo các nút để sắp xếp sơ đồ</div>
+            <div class="drag-hint">Chọn nút để đọc nội dung · Kéo để sắp xếp</div>
             <div class="stages">
               <button type="button" data-step="0" aria-pressed="true"><span>01</span> Vector</button
               ><button type="button" data-step="1" aria-pressed="false"><span>02</span> Graph Search</button
               ><button type="button" data-step="2" aria-pressed="false"><span>03</span> Tree Search</button>
             </div>
             <p class="explain" aria-live="polite"></p>
+            <div class="reply" aria-live="polite">
+              <strong>✦ Câu trả lời mẫu</strong>
+              <p></p>
+            </div>
           </div>
         </article>
         <article class="lab ocr" data-lab="ocr">
@@ -166,7 +180,10 @@
             </details>
           </div>
           <div class="labdemo">
-            <small>Minh họa xử lý bảng điểm</small>
+            <div class="demo-bar">
+              <strong>Mô phỏng OCR</strong>
+              <button class="play-demo" type="button">▶ Chạy thử</button>
+            </div>
             <div class="paper">
               <small>BẢNG ĐIỂM MẪU</small>
               <table>
@@ -183,7 +200,7 @@
                   </tr>
                   <tr>
                     <td>Thị giác máy tính</td>
-                    <td class="samplegrade">9.0</td>
+                    <td>9.0</td>
                   </tr>
                   <tr>
                     <td>Cấu trúc dữ liệu</td>
@@ -192,9 +209,6 @@
                 </tbody>
               </table>
             </div>
-            <label class="editgrade" hidden
-              >Kiểm tra điểm mẫu <input type="number" min="0" max="10" step="0.1" value="9.0"
-            /></label>
             <div class="stages">
               <button type="button" data-step="0" aria-pressed="true"><span>01</span> Tài liệu</button
               ><button type="button" data-step="1" aria-pressed="false"><span>02</span> Tách ô</button
@@ -202,23 +216,49 @@
               ><button type="button" data-step="3" aria-pressed="false"><span>04</span> Kiểm tra</button>
             </div>
             <p class="explain" aria-live="polite"></p>
+            <div class="extraction">
+              <div class="result-head">
+                <strong>Bảng trích xuất</strong>
+                <button type="button" class="reset-ocr">↺ Đặt lại</button>
+              </div>
+              <div class="grade-rows"></div>
+              <div class="review">
+                <label class="editgrade">Sửa điểm
+                  <input type="number" min="0" max="10" step="0.1" required value="9.6" />
+                </label>
+                <button type="button" class="export-ocr">↓ Tải CSV</button>
+              </div>
+              <output class="validation" aria-live="polite"></output>
+            </div>
           </div>
         </article>
       </section>
       <div class="passage" data-arrival="awards" aria-hidden="true"></div>
       <section id="awards" class="block honors">
-        <h2>Thành tích<i>.</i></h2>
-        <div class="honor-feature">
-          <div class="relic" aria-hidden="true">
-            <div class="orbit"></div>
-            <div class="orbit"></div>
-            <img src="medal.webp" alt="" width="640" height="656" draggable="false" />
+        <div class="award-heading">
+          <h2>Thành tích<i>.</i></h2>
+          <div class="award-totals">
+            <span><b>8</b> giải thưởng</span>
+            <button class="gold-filter" type="button" aria-pressed="false" aria-controls="award-entries">
+              <b>3</b> giải Nhất <span aria-hidden="true">↓</span>
+            </button>
           </div>
+        </div>
+        <div class="honor-feature">
+          <button type="button" class="relic" aria-label="Bắn pháo hoa mừng giải Nhất">
+            <span class="sun-rays"></span>
+            <span class="wreath"></span>
+            <span class="orbit"></span>
+            <span class="orbit"></span>
+            <img class="gold-medal" src="medal.webp" alt="" width="640" height="656" draggable="false" />
+          </button>
           <div class="honor-copy">
-            <small>OLPAI 2026</small>
-            <h3>Giải Nhất</h3>
-            <strong>Olympic AI quốc gia</strong>
-            <p>
+            <div class="prize-name">
+              <small>✦ OLPAI 2026</small>
+              <h3>Giải Nhất</h3>
+              <strong>Olympic AI quốc gia</strong>
+            </div>
+            <p class="streak">
               Sau ba lần liên tiếp đứng đầu nhóm giải Khuyến khích, tôi về hạng 3 ở vòng chung kết năm 2026.
             </p>
           </div>
@@ -230,6 +270,7 @@
                 ><button aria-pressed="true" data-series="2026">2026</button>
               </div>
             </div>
+            <div class="rank-jump" aria-live="polite"><span>#74</span> ⟶ <b>#3</b></div>
             <div class="plot" data-series="2026">
               <div class="slope previous"><span>#41</span><i></i><span>#24</span></div>
               <div class="slope current"><span>#74</span><i></i><span>#3</span></div>
@@ -249,7 +290,7 @@
             Bản đồ sao
           </button>
         </div>
-        <ol class="honor-list">
+        <ol class="honor-list" id="award-entries">
           <li class="first" data-season="2026">
             <span class="insignia" aria-hidden="true">Ⅰ</span>
             <div><strong>Giải Nhất</strong><span>Olympic AI sinh viên · Quốc gia</span></div>
@@ -459,10 +500,10 @@
     </div>
     <div class="wrap colophon"><span>Trương Ngọc Hiếu</span><a href="#top">Về đầu trang ↑</a></div>
   </footer>
-  <script src="effects.js?v=11"></script>
+  <script src="effects.js?v=12"></script>
   <script src="visuals.js?v=9"></script>
-  <script src="labs.js?v=11"></script>
-  <script src="atlas.js?v=11"></script>
+  <script src="labs.js?v=12"></script>
+  <script src="atlas.js?v=12"></script>
   <script src="motion.js?v=11"></script>
   <script src="navigation.js"></script>
   <script defer src="vendor/three-r188.js"></script>

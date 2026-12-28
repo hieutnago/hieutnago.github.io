@@ -140,6 +140,8 @@ const awardList = document.querySelector(".honor-list");
 
 function selectSeries(year) {
   plot.dataset.series = year;
+  document.querySelector(".rank-jump span").textContent = year === "2026" ? "#74" : "#41";
+  document.querySelector(".rank-jump b").textContent = year === "2026" ? "#3" : "#24";
   const difference = year === "2026" ? 71 : 17;
   gain.textContent =
     year + (inVietnamese ? " · Tăng " + difference + " bậc" : " · Up " + difference + " places");
@@ -196,24 +198,39 @@ awardRows.forEach((row, index) => {
       .scrollIntoView({ block: "start", behavior: calm.matches ? "instant" : "smooth" });
   });
 });
-for (const button of yearFilters) {
-  button.addEventListener("click", () => {
-    const year = button.dataset.season;
-    for (const item of yearFilters) item.setAttribute("aria-pressed", String(item === button));
-    if (year === "2025" || year === "2026") selectSeries(year);
-    for (const row of awardRows) {
-      row.hidden = Boolean(year && row.dataset.season !== year);
-      if (!row.hidden && !calm.matches) {
-        row.animate(
-          [
-            { opacity: 0.3, transform: "translateY(5px)" },
-            { opacity: 1, transform: "none" },
-          ],
-          { duration: 250 },
-        );
-      }
+const goldFilter = document.querySelector(".gold-filter");
+function filterAwards(year = "", firstOnly = false) {
+  goldFilter.setAttribute("aria-pressed", String(firstOnly));
+  for (const item of yearFilters)
+    item.setAttribute("aria-pressed", String(!firstOnly && item.dataset.season === year));
+  if (year === "2025" || year === "2026") selectSeries(year);
+  for (const row of awardRows) {
+    row.hidden = firstOnly ? !row.classList.contains("first") : Boolean(year && row.dataset.season !== year);
+    if (!row.hidden && !calm.matches) {
+      row.animate(
+        [
+          { opacity: 0.3, transform: "translateY(5px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 250 },
+      );
     }
-  });
+  }
+}
+goldFilter.addEventListener("click", () => {
+  const showFirst = goldFilter.getAttribute("aria-pressed") !== "true";
+  setMapView(false);
+  returnToRow = null;
+  filterAwards("", showFirst);
+  if (showFirst) {
+    document
+      .querySelector(".awardbar")
+      .scrollIntoView({ block: "start", behavior: calm.matches ? "instant" : "smooth" });
+    yearFilters[0].focus({ preventScroll: true });
+  }
+});
+for (const button of yearFilters) {
+  button.addEventListener("click", () => filterAwards(button.dataset.season));
 }
 const relic = document.querySelector(".relic");
 relic.addEventListener("pointermove", (event) => {

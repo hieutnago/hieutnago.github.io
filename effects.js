@@ -526,10 +526,14 @@ const motionPreference = new EventTarget();
   });
   const transcript = document.querySelector(".editgrade input");
   transcript.addEventListener("input", () => {
-    if (transcript.validity.valid && transcript.value) {
+    if (
+      transcript.validity.valid &&
+      transcript.value &&
+      !document.querySelector(".samplegrade").closest(".warning")
+    ) {
       animate(document.querySelector(".samplegrade"), [
         { backgroundColor: "#76ffbd", transform: "scale(1.08)" },
-        { backgroundColor: "#ceedc9", transform: "scale(1)" },
+        { backgroundColor: "transparent", transform: "scale(1)" },
       ]);
     }
   });

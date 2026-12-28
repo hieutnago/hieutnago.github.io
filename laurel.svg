@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <defs>
+    <linearGradient id="gold" x2=".8" y2="1">
+      <stop stop-color="#fff2b1"/><stop offset=".43" stop-color="#ffc061"/><stop offset="1" stop-color="#a45621"/>
+    </linearGradient>
+    <g id="sprig" fill="url(#gold)">
+      <path d="M30 150 Q8 137 11 114 Q28 129 30 150 M30 150 Q27 130 46 116 Q44 139 30 150"/>
+    </g>
+    <g id="branch">
+      <path d="M170 272 A121 121 0 0 1 51 80" fill="none" stroke="url(#gold)" stroke-width="2"/>
+      <use href="#sprig" transform="rotate(-88 150 150)"/>
+      <use href="#sprig" transform="rotate(-74 150 150)"/>
+      <use href="#sprig" transform="rotate(-60 150 150)"/>
+      <use href="#sprig" transform="rotate(-46 150 150)"/>
+      <use href="#sprig" transform="rotate(-32 150 150)"/>
+      <use href="#sprig" transform="rotate(-18 150 150)"/>
+      <use href="#sprig" transform="rotate(-4 150 150)"/>
+      <use href="#sprig" transform="rotate(10 150 150)"/>
+      <use href="#sprig" transform="rotate(24 150 150)"/>
+      <path fill="url(#gold)" d="M54 78 Q60 47 85 39 Q73 64 54 78"/>
+    </g>
+  </defs>
+  <use href="#branch"/><use href="#branch" transform="translate(300 0) scale(-1 1)"/>
+  <path fill="url(#gold)" d="M150 4 Q152 19 166 20 Q152 22 150 36 Q148 22 134 20 Q148 19 150 4 M112 17 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z M188 17 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/>
+</svg>

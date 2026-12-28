@@ -14,6 +14,7 @@
   />
   <link rel="stylesheet" href="effects.css?v=11" /><link rel="stylesheet" href="showcase.css" />
   <link rel="stylesheet" href="flight.css" />
+  <link rel="stylesheet" href="spotlight.css?v=12" />
   <canvas id="cosmos" aria-hidden="true"></canvas>
   <header>
     <div class="bar">
@@ -44,7 +45,11 @@
       <div class="meteors" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="space"><canvas id="planet" aria-hidden="true"></canvas></div>
       <div class="wrap intro">
-        <div class="mono location"><em></em>Hanoi, Vietnam</div>
+        <a class="champion" href="#awards">
+          <img src="medal.webp" width="32" height="33" alt="" />
+          <span>First prize · National AI Olympiad 2026</span>
+          <b aria-hidden="true">↘</b>
+        </a>
         <h1>
           Truong Ngoc<br /><b>Hieu<i>.</i></b>
         </h1>
@@ -93,7 +98,7 @@
               Our team combined vector retrieval with Graph + Tree Search to ground Qwen’s answers in faculty
               material.
             </p>
-            <div class="highlight"><strong>First prize</strong> University research competition</div>
+            <div class="highlight"><strong>First prize</strong> University and faculty research competitions</div>
             <div class="tags"><span>RAG</span><span>Qwen</span><span>QLoRA</span></div>
             <details>
               <summary>Read case study</summary>
@@ -118,20 +123,29 @@
             </details>
           </div>
           <div class="labdemo">
+            <div class="demo-bar">
+              <strong>RAG simulation</strong>
+              <button class="play-demo" type="button">▶ Play demo</button>
+            </div>
             <label class="ask"
-              >Choose an example question<select>
+              >Sample question<select>
                 <option>How do I register for a course?</option>
                 <option>What are the graduation requirements?</option>
+                <option>What if two classes overlap?</option>
               </select></label
             >
             <div class="network"></div>
-            <div class="drag-hint">✥ Drag nodes to rearrange</div>
+            <div class="drag-hint">Select a node to read it · Drag to rearrange</div>
             <div class="stages">
               <button type="button" data-step="0" aria-pressed="true"><span>01</span> Vector</button
               ><button type="button" data-step="1" aria-pressed="false"><span>02</span> Graph Search</button
               ><button type="button" data-step="2" aria-pressed="false"><span>03</span> Tree Search</button>
             </div>
             <p class="explain" aria-live="polite"></p>
+            <div class="reply" aria-live="polite">
+              <strong>✦ Sample answer</strong>
+              <p></p>
+            </div>
           </div>
         </article>
         <article class="lab ocr" data-lab="ocr">
@@ -167,7 +181,10 @@
             </details>
           </div>
           <div class="labdemo">
-            <small>Transcript processing demo</small>
+            <div class="demo-bar">
+              <strong>OCR simulation</strong>
+              <button class="play-demo" type="button">▶ Play demo</button>
+            </div>
             <div class="paper">
               <small>SAMPLE TRANSCRIPT</small>
               <table>
@@ -184,7 +201,7 @@
                   </tr>
                   <tr>
                     <td>Computer vision</td>
-                    <td class="samplegrade">9.0</td>
+                    <td>9.0</td>
                   </tr>
                   <tr>
                     <td>Data structures</td>
@@ -193,9 +210,6 @@
                 </tbody>
               </table>
             </div>
-            <label class="editgrade" hidden
-              >Review sample grade <input type="number" min="0" max="10" step="0.1" value="9.0"
-            /></label>
             <div class="stages">
               <button type="button" data-step="0" aria-pressed="true"><span>01</span> Document</button
               ><button type="button" data-step="1" aria-pressed="false"><span>02</span> Cells</button
@@ -203,23 +217,49 @@
               ><button type="button" data-step="3" aria-pressed="false"><span>04</span> Review</button>
             </div>
             <p class="explain" aria-live="polite"></p>
+            <div class="extraction">
+              <div class="result-head">
+                <strong>Extracted grades</strong>
+                <button type="button" class="reset-ocr">↺ Reset</button>
+              </div>
+              <div class="grade-rows"></div>
+              <div class="review">
+                <label class="editgrade">Edit grade
+                  <input type="number" min="0" max="10" step="0.1" required value="9.6" />
+                </label>
+                <button type="button" class="export-ocr">↓ Save CSV</button>
+              </div>
+              <output class="validation" aria-live="polite"></output>
+            </div>
           </div>
         </article>
       </section>
       <div class="passage" data-arrival="awards" aria-hidden="true"></div>
       <section id="awards" class="block honors">
-        <h2>Awards<i>.</i></h2>
-        <div class="honor-feature">
-          <div class="relic" aria-hidden="true">
-            <div class="orbit"></div>
-            <div class="orbit"></div>
-            <img src="medal.webp" alt="" width="640" height="656" draggable="false" />
+        <div class="award-heading">
+          <h2>Awards<i>.</i></h2>
+          <div class="award-totals">
+            <span><b>8</b> awards</span>
+            <button class="gold-filter" type="button" aria-pressed="false" aria-controls="award-entries">
+              <b>3</b> first prizes <span aria-hidden="true">↓</span>
+            </button>
           </div>
+        </div>
+        <div class="honor-feature">
+          <button type="button" class="relic" aria-label="Celebrate first prize with fireworks">
+            <span class="sun-rays"></span>
+            <span class="wreath"></span>
+            <span class="orbit"></span>
+            <span class="orbit"></span>
+            <img class="gold-medal" src="medal.webp" alt="" width="640" height="656" draggable="false" />
+          </button>
           <div class="honor-copy">
-            <small>OLPAI 2026</small>
-            <h3>First prize</h3>
-            <strong>National AI Olympiad</strong>
-            <p>
+            <div class="prize-name">
+              <small>✦ OLPAI 2026</small>
+              <h3>First prize</h3>
+              <strong>National AI Olympiad</strong>
+            </div>
+            <p class="streak">
               After three consecutive finishes at the top of the consolation-prize group, I placed third in
               the 2026 national final.
             </p>
@@ -232,6 +272,7 @@
                 ><button aria-pressed="true" data-series="2026">2026</button>
               </div>
             </div>
+            <div class="rank-jump" aria-live="polite"><span>#74</span> ⟶ <b>#3</b></div>
             <div class="plot" data-series="2026">
               <div class="slope previous"><span>#41</span><i></i><span>#24</span></div>
               <div class="slope current"><span>#74</span><i></i><span>#3</span></div>
@@ -251,7 +292,7 @@
             Star map
           </button>
         </div>
-        <ol class="honor-list">
+        <ol class="honor-list" id="award-entries">
           <li class="first" data-season="2026">
             <span class="insignia" aria-hidden="true">Ⅰ</span>
             <div><strong>First prize</strong><span>Student AI Olympiad · National</span></div>
@@ -461,10 +502,10 @@
     </div>
     <div class="wrap colophon"><span>Truong Ngoc Hieu</span><a href="#top">Back to top ↑</a></div>
   </footer>
-  <script src="effects.js?v=11"></script>
+  <script src="effects.js?v=12"></script>
   <script src="visuals.js?v=9"></script>
-  <script src="labs.js?v=11"></script>
-  <script src="atlas.js?v=11"></script>
+  <script src="labs.js?v=12"></script>
+  <script src="atlas.js?v=12"></script>
   <script src="motion.js?v=11"></script>
   <script src="navigation.js"></script>
   <script defer src="vendor/three-r188.js"></script>
