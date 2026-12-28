@@ -116,6 +116,28 @@
  flare*=.8+.2*cos(phase*1.7);
  float alpha=min(1.,opacity+flare);
  col=(col*opacity+mix(highlight,vec3(1.,.87,.79),.65)*flare)/max(alpha,.001);
+ // Comets follow the plane of the rings and disappear behind the globe.
+ if(abs(axis.z)>.06){
+   float depth=-uv.y*axis.y/axis.z;
+   float orbitY=-uv.y/axis.z;
+   float r=length(vec2(uv.x,orbitY));
+   if(depth>z && r>1.05 && r<2.42){
+     float azimuth=atan(orbitY,uv.x);
+     for(int j=0;j<3;j++){
+       float layer=float(j);
+       float radius=1.19+layer*.56;
+       float deltaRadius=abs(r-radius);
+       float path=phase*(.92-layer*.19)+layer*2.2+angle.x*.1;
+       float tail=mod(path-azimuth,6.283185);
+       float wake=exp(-deltaRadius*112.-tail*2.9);
+       float head=length(uv-radius*vec2(cos(path),-sin(path)*axis.z));
+       float beam=1.5*exp(-head*51.)+wake;
+       vec3 tint=mix(highlight,vec3(1.,.74,.43),layer*.38);
+       col=(col*alpha+beam*tint)/max(.001,min(1.,alpha+beam));
+       alpha=min(1.,alpha+beam);
+     }
+   }
+ }
  gl_FragColor=vec4(col,alpha);}`;
     const make = (type, src) => {
       const sh = gl.createShader(type);

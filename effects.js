@@ -280,6 +280,59 @@ const motionPreference = new EventTarget();
     }
     ctx.restore();
   }
+  // A luminous wake follows the scroll direction in the page margins.
+  function drawScrollWake() {
+    const drift = scrollY - scrollDepth;
+    const strength = Math.min(1, Math.abs(drift) / 140);
+    if (strength < 0.018) return;
+    const palette = colors[root.dataset.planet || "nebula"];
+    const rail = Math.max(9, (width - Math.min(1180, width * 0.92)) * 0.38);
+    const direction = drift > 0 ? 1 : -1;
+    const front = height * (0.48 + 0.24 * direction * strength);
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const side of [0, 1]) {
+      const center = side ? width - rail : rail;
+      for (let k = 0; k < 4; k++) {
+        const gradient = ctx.createLinearGradient(0, front, 0, front - direction * height * 0.63);
+        gradient.addColorStop(0, palette[k % 3]);
+        gradient.addColorStop(1, "transparent");
+        ctx.strokeStyle = gradient;
+        ctx.lineWidth = k === 0 ? 2 : 1;
+        ctx.globalAlpha = strength * 0.8;
+        ctx.beginPath();
+        for (let i = 0; i <= 58; i++) {
+          const t = i / 58;
+          const dx = rail * 0.83 * Math.sin(t * 8 + clock * 2 + k * 1.4 + side) * t;
+          ctx.lineTo(center + dx, front - direction * t * height * 0.63);
+        }
+        ctx.stroke();
+      }
+      ctx.fillStyle = palette[0];
+      sparkle(center, front, Math.min(8, rail * 0.8));
+    }
+    ctx.restore();
+  }
+  const artwork = document.querySelectorAll(".lab-art,.traffic,.farewell");
+  const visibleArt = new Set();
+  const layersObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) visibleArt.add(entry.target);
+      else visibleArt.delete(entry.target);
+    });
+  });
+  artwork.forEach((el) => layersObserver.observe(el));
+  let lastDepth = -1;
+  function parallax() {
+    if (Math.abs(lastDepth - scrollDepth) < 0.35) return;
+    lastDepth = scrollDepth;
+    for (const el of visibleArt) {
+      const box = el.getBoundingClientRect();
+      const offset = (box.top + box.height / 2 - height / 2) / height;
+      el.style.setProperty("--depth", String(Math.min(1, Math.max(-1, offset))));
+    }
+  }
+
   function paint(now) {
     frame = requestAnimationFrame(paint);
     const elapsed = now - lastTime;
@@ -289,6 +342,8 @@ const motionPreference = new EventTarget();
     lastTime = now;
     scrollDepth += (scrollY - scrollDepth) * 0.14;
     ctx.clearRect(0, 0, width, height);
+    parallax();
+    drawScrollWake();
     drawExplosion(now);
     drawCelebration(now);
     liveWaves.forEach(drawWaves);
@@ -443,7 +498,23 @@ const motionPreference = new EventTarget();
     const target = event.target;
     if (target.closest(".switches")) animate(document.querySelector(".stackval"), pulse);
     const stage = target.closest("[data-step]");
-    if (stage) animate(stage.closest(".labdemo").querySelector(".explain"), pulse);
+    if (stage) {
+      const demo = stage.closest(".labdemo");
+      animate(demo.querySelector(".explain"), pulse);
+      if (demo.closest(".ocr")) {
+        demo.querySelectorAll("tbody td").forEach((cell, i) => {
+          animate(
+            cell,
+            [
+              { backgroundColor: "#d9b5ff", opacity: 0.35, transform: "translateY(-5px)" },
+              { backgroundColor: "#d9b5ff00", opacity: 1, transform: "none" },
+            ],
+            430,
+            i * 54,
+          );
+        });
+      }
+    }
     if (target.closest(".series")) animate(document.querySelector(".gain"), pulse);
     if (target.closest(".view-toggle"))
       animate(
@@ -452,6 +523,28 @@ const motionPreference = new EventTarget();
           : document.querySelector(".atlasframe"),
         pulse,
       );
+  });
+  const transcript = document.querySelector(".editgrade input");
+  transcript.addEventListener("input", () => {
+    if (transcript.validity.valid && transcript.value) {
+      animate(document.querySelector(".samplegrade"), [
+        { backgroundColor: "#76ffbd", transform: "scale(1.08)" },
+        { backgroundColor: "#ceedc9", transform: "scale(1)" },
+      ]);
+    }
+  });
+  document.querySelector(".ask select").addEventListener("change", () => {
+    document.querySelectorAll(".vertex").forEach((el, i) => {
+      animate(
+        el,
+        [
+          { opacity: 0.3, scale: 0.78 },
+          { opacity: 1, scale: 1 },
+        ],
+        390,
+        i * 50,
+      );
+    });
   });
   document.querySelectorAll(".lab details").forEach((el) =>
     el.addEventListener("toggle", () => {
