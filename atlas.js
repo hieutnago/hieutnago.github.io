@@ -18,6 +18,86 @@ function nextRandom() {
   return noise / 4294967296;
 }
 const dust = Array.from({ length: 210 }, () => [nextRandom(), nextRandom(), nextRandom()]);
+// Project the eight award markers and their track through the same tilted orbital plane.
+const awardOrbit = { enabled: true, yaw: 0, pitch: 0.76, zoom: 1 };
+function projectAwards(w, h, t) {
+  const cx = w * 0.5,
+    cy = h * 0.53 + 10;
+  const rx = (w * 0.44 - 25) * awardOrbit.zoom;
+  const ry = (h * 0.5 - 67) * awardOrbit.zoom;
+  const tilt = awardOrbit.pitch;
+  const angle = awardOrbit.yaw + 0.075 * Math.sin(0.43 * t);
+  const project = (a, depth = 1) => {
+    const u = Math.cos(a),
+      v = Math.sin(a);
+    const z = v * Math.cos(tilt) * depth;
+    const scale = 1 / (1 - 0.21 * z);
+    return [cx + rx * u * depth * scale, cy + ry * v * Math.sin(tilt) * depth * scale, z];
+  };
+  brush.save();
+  brush.setLineDash([]);
+  brush.globalAlpha = 1;
+  const size = Math.min(w * 0.105, h * 0.135);
+  const corona = brush.createRadialGradient(cx, cy, 0, cx, cy, size * 2.75);
+  corona.addColorStop(0, "#fff6be");
+  corona.addColorStop(0.12, "#ffb04ef0");
+  corona.addColorStop(0.3, "#ef653970");
+  corona.addColorStop(0.59, "#db6ba825");
+  corona.addColorStop(1, "#f54c9d00");
+  brush.fillStyle = corona;
+  brush.fillRect(0, 0, w, h);
+  for (let r = 0; r < 4; r++) {
+    brush.beginPath();
+    for (let k = 0; k <= 160; k++) {
+      const theta = (k * Math.PI) / 80;
+      const [x, y] = project(theta, [0.52, 0.75, 1, 1.17][r]);
+      brush.lineTo(x, y);
+    }
+    brush.strokeStyle = r === 2 ? "#edcdff91" : "#cda6fe33";
+    brush.lineWidth = r === 2 ? 1.3 : 0.8;
+    brush.stroke();
+    const [x, y] = project(angle + t * (r % 2 ? -0.41 : 0.22) + r * 1.6, [0.52, 0.75, 1, 1.17][r]);
+    brush.fillStyle = "#fff9e9";
+    brush.beginPath();
+    brush.arc(x, y, 1.8, 0, Math.PI * 2);
+    brush.fill();
+  }
+  brush.translate(cx, cy);
+  brush.rotate(-0.27);
+  for (let i = 0; i < 26; i++) {
+    const r = size * (0.94 + i * 0.032);
+    brush.beginPath();
+    brush.ellipse(0, 0, r, r * 0.24, 0, Math.PI, Math.PI * 2);
+    brush.strokeStyle = "rgba(255,188,108," + (0.23 + 0.16 * Math.cos(i * 2.31 + t)) + ")";
+    brush.stroke();
+  }
+  const core = brush.createRadialGradient(-size * 0.27, -size * 0.27, 0, 0, 0, size * 0.69);
+  core.addColorStop(0, "#fffce4");
+  core.addColorStop(0.45, "#ffc355");
+  core.addColorStop(0.9, "#f47124");
+  core.addColorStop(1, "#ffdd89");
+  brush.fillStyle = core;
+  brush.beginPath();
+  brush.arc(0, 0, size * 0.67, 0, Math.PI * 2);
+  brush.fill();
+  for (let i = 0; i < 26; i++) {
+    const r = size * (0.94 + i * 0.032);
+    brush.beginPath();
+    brush.ellipse(0, 0, r, r * 0.24, 0, 0, Math.PI);
+    brush.strokeStyle = "rgba(255,215,154," + (0.27 + 0.2 * Math.cos(i * 2.31 + t)) + ")";
+    brush.stroke();
+  }
+  brush.restore();
+  return stars.map((el, i) => {
+    const [x, y, z] = project(angle + ((i + 1) * Math.PI * 2) / stars.length);
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    el.style.zIndex = String(20 + Math.round(z * 12));
+    el.style.transform = "translate(-50%,-50%) scale(" + (1 + 0.22 * z) + ")";
+    return [x, y];
+  });
+}
+
 function drawSky(ms) {
   const w = sky.clientWidth,
     h = sky.clientHeight,
@@ -26,9 +106,14 @@ function drawSky(ms) {
     field.width = Math.round(w * dpi);
     field.height = Math.round(h * dpi);
   }
+  if (!w || !h) {
+    frameId = 0;
+    return;
+  }
   brush.setTransform(dpi, 0, 0, dpi, 0, 0);
   brush.clearRect(0, 0, w, h);
   const t = calm.matches ? 0 : ms / 1000;
+  brush.setLineDash([]);
   for (const [x, y, z] of dust) {
     brush.globalAlpha = 0.48 + 0.4 * Math.sin(t * 0.6 + x * 32);
     brush.fillStyle = z > 0.7 ? "#f4d3ac" : "#dbd7fe";
@@ -37,11 +122,13 @@ function drawSky(ms) {
     brush.fill();
   }
   brush.globalAlpha = 1;
-  const coords = stars.map((el) => [
-    (parseFloat(el.style.getPropertyValue("--x")) * w) / 100,
-    (parseFloat(el.style.getPropertyValue("--y")) * h) / 100,
-  ]);
-  for (let i = 1; i < coords.length; i++) {
+  const coords = awardOrbit.enabled
+    ? projectAwards(w, h, t)
+    : stars.map((el) => [
+        (parseFloat(el.style.getPropertyValue("--x")) * w) / 100,
+        (parseFloat(el.style.getPropertyValue("--y")) * h) / 100,
+      ]);
+  for (let i = 1; !awardOrbit.enabled && i < coords.length; i++) {
     const [a, b] = coords[i - 1],
       [x, y] = coords[i];
     brush.strokeStyle = i <= selected ? "#d4b1fc99" : "#968cb24d";

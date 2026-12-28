@@ -435,13 +435,71 @@
     my = clamp(my, -map.clientHeight * mz * 0.45, map.clientHeight * mz * 0.45);
     plane.style.transform = "translate(" + mx + "px," + my + "px) scale(" + mz + ")";
   }
-  controls(map, vi ? "Kéo bản đồ" : "Pan map", (op) => {
-    if (op === "↺") {
-      mz = 1;
-      mx = my = 0;
-    } else mz = clamp(mz * (op === "+" ? 1.25 : 0.8), 0.85, 2.5);
+  function resetMap() {
+    mz = 1;
+    mx = my = 0;
+    Object.assign(awardOrbit, { yaw: 0, pitch: 0.76, zoom: 1 });
+    moveMap();
+    paintSky();
+  }
+  controls(map, vi ? "Kéo để xoay" : "Drag to rotate", (op) => {
+    if (op === "↺") return resetMap();
+    if (awardOrbit.enabled) {
+      awardOrbit.zoom = clamp(awardOrbit.zoom * (op === "+" ? 1.09 : 1 / 1.09), 0.76, 1.11);
+      paintSky();
+      return;
+    }
+    mz = clamp(mz * (op === "+" ? 1.25 : 0.8), 0.85, 2.5);
     moveMap();
   });
+  const switchView = document.createElement("button");
+  const bar = map.querySelector(".motiontools");
+  switchView.type = "button";
+  switchView.className = "orbit-toggle";
+  bar.prepend(switchView);
+  map.tabIndex = 0;
+  function mapMode() {
+    const mode = awardOrbit.enabled;
+    map.classList.toggle("orbit-map", mode);
+    bar.querySelector("span").textContent = mode
+      ? vi
+        ? "Kéo để xoay"
+        : "Drag to rotate"
+      : vi
+        ? "Kéo bản đồ"
+        : "Pan map";
+    switchView.textContent = mode ? "2D" : "3D";
+    switchView.title = mode ? (vi ? "Xem bản đồ phẳng" : "Flat map") : vi ? "Xem quỹ đạo 3D" : "3D orbit";
+    switchView.setAttribute("aria-label", switchView.title);
+    map.setAttribute("aria-label", bar.querySelector("span").textContent);
+    if (!mode) {
+      plane.querySelectorAll(".starpoint").forEach((el) => {
+        for (const property of ["left", "top", "transform", "z-index"]) el.style.removeProperty(property);
+      });
+    }
+    resetMap();
+  }
+  switchView.onclick = () => {
+    awardOrbit.enabled = !awardOrbit.enabled;
+    mapMode();
+  };
+  mapMode();
+  function rotateMap(dx, dy) {
+    awardOrbit.yaw += (dx * 5) / map.clientWidth;
+    awardOrbit.pitch = clamp(awardOrbit.pitch + dy * 0.007, 0.49, 1.23);
+    paintSky();
+  }
+  map.onkeydown = (e) => {
+    if (e.target !== map || !awardOrbit.enabled) return;
+    if (e.key === "Home") resetMap();
+    else if (e.key.startsWith("Arrow")) {
+      rotateMap(
+        e.key === "ArrowRight" ? 22 : e.key === "ArrowLeft" ? -22 : 0,
+        e.key === "ArrowDown" ? 10 : e.key === "ArrowUp" ? -10 : 0,
+      );
+    } else return;
+    e.preventDefault();
+  };
   map.onpointerdown = (e) => {
     if (e.target.closest("button,.motiontools") || drag) return;
     map.setPointerCapture(e.pointerId);
@@ -449,6 +507,11 @@
   };
   map.onpointermove = (e) => {
     if (drag && drag[0] === e.pointerId) {
+      if (awardOrbit.enabled) {
+        rotateMap(e.clientX - drag[1], e.clientY - drag[2]);
+        drag = [e.pointerId, e.clientX, e.clientY];
+        return;
+      }
       mx = e.clientX - drag[1];
       my = e.clientY - drag[2];
       moveMap();

@@ -193,6 +193,7 @@ function inspectNode(index) {
   stopDemo(graphLab);
   activeNode = index;
   labelNodes();
+  spatialGraph?.invalidate();
   if (graphMode === 0) return;
   // Follow the first incoming edge to trace the selected passage back to the root.
   const route = new Set([index]);
@@ -244,7 +245,10 @@ function showAnswer() {
     reply.append(btn);
   });
 }
+// The 3D view reuses the same questions, nodes, paths and interpolated stage coordinates.
+let spatialGraph;
 function drawNetwork() {
+  if (spatialGraph) return spatialGraph.invalidate();
   const width = graphArea.clientWidth,
     height = graphArea.clientHeight;
   coordinates.forEach(([x, y], i) => {
@@ -486,6 +490,12 @@ graphArea.addEventListener("pointermove", (e) => {
   if (!heldVertex || heldVertex.id !== e.pointerId) return;
   if (!heldVertex.dragging && Math.hypot(e.clientX - heldVertex.x, e.clientY - heldVertex.y) < 5) return;
   heldVertex.dragging = true;
+  if (spatialGraph) {
+    spatialGraph.move(heldVertex.index, e.clientX - heldVertex.x, e.clientY - heldVertex.y);
+    heldVertex.x = e.clientX;
+    heldVertex.y = e.clientY;
+    return;
+  }
   const rect = graphArea.getBoundingClientRect();
   layouts[graphMode][heldVertex.index] = [
     Math.max(15, Math.min(85, ((e.clientX - rect.left) * 100) / rect.width)),
